@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ไม่รุ้ไม่บอก</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffeef2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            user-select: none; /* ป้องกันไม่ให้คลุมดำตัวอักษรเวลาคลิกย้ำๆ */
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        /* หน้าแรก */
+        #page1 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s ease-in-out;
+        }
+
+        .cute-text {
+            font-size: 2.5rem;
+            color: #ff6b8b;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: bounce 1.5s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        .next-btn {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            transition: transform 0.2s, background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.1);
+            background-color: #ff6b8b;
+        }
+
+        .next-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* หน้าที่สอง */
+        #page2 {
+            display: none;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer; /* เปลี่ยน cursor ให้รู้ว่ากดเล่นได้ */
+        }
+
+        .love-text {
+            font-size: 3rem;
+            color: #ff4757;
+            margin-bottom: 20px;
+            animation: heartBeat 1.2s infinite;
+        }
+
+        .sub-text {
+            font-size: 1.5rem;
+            color: #57606f;
+        }
+
+        /* --- Animations --- */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.15); }
+            70% { transform: scale(1); }
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: translateY(-50px);
+            pointer-events: none;
+        }
+
+        .fade-in {
+            display: flex !important;
+            opacity: 1 !important;
+            transform: scale(1) !important;
+        }
+
+        /* เอฟเฟกต์ของตกจากฟ้า */
+        .clown-emoji {
+            position: absolute;
+            top: -20px;
+            font-size: 24px;
+            animation: fall linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        /* เอฟเฟกต์ตัวอักษรเด้งตอนกด (Click Effect) */
+        .floating-text {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff4757;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            animation: floatUp 0.8s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.5) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.3) translateY(-60px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="page1">
+            <div class="cute-text">พี่ชิน</div>
+            <button class="next-btn" onclick="goToNextPage()">
+                click here
+            </button>
+        </div>
+
+        <div id="page2">
+            <div class="love-text">พี่เป็นเกย์ใช่มั้ย,😈😈🤡</div>
+            <div class="sub-text">เกย์แก่ตัวจริง</div>
+            <p style="margin-top: 20px; color: #a4b0be; font-size: 0.9rem;">(ลองจิ้มหน้าจอเล่นดูสิ)</p>
+        </div>
+    </div>
+
+    <script>
+        let isPage2Active = false;
+
+        function goToNextPage() {
+            const page1 = document.getElementById('page1');
+            const page2 = document.getElementById('page2');
+
+            page1.classList.add('fade-out');
+
+            setTimeout(() => {
+                page1.style.display = 'none';
+                page2.classList.add('fade-in');
+                isPage2Active = true; // เปิดใช้งานระบบคลิกแล้วมีตัวอักษรวิ่ง
+                startEmojiRain();
+            }, 500); 
+        }
+
+        function startEmojiRain() {
+            const emojis = ['🤡', '😈', '❤️', '✨'];
+            setInterval(() => {
+                const emoji = document.createElement('div');
+                emoji.classList.add('clown-emoji');
+                emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = Math.random() * 100 + 'vw';
+                emoji.style.animationDuration = Math.random() * 2 + 3 + 's'; 
+                document.body.appendChild(emoji);
+
+                setTimeout(() => {
+                    emoji.remove();
+                }, 5000);
+            }, 300); 
+        }
+
+        // เพิ่มฟังก์ชันดักจับการคลิกบนหน้าจอสำหรับหน้า 2
+        document.addEventListener('click', function(e) {
+            // ทำงานเฉพาะเมื่อเข้าหน้า 2 แล้วเท่านั้น และไม่ทำงานถ้าไปกดโดนปุ่มหน้าแรก
+            if (!isPage2Active) return;
+
+            // รายการคำกวนๆ ที่จะให้สุ่มขึ้นมาตอนกด
+            const words = ['อุ้ย!', 'จริงป่ะเนี่ย', 'ว๊ายยย', 'ยอมรับเหอะ', 'ชัวร์ๆ', '55555', '🤡', 'จับโป๊ะได้!'];
+            
+            const textPop = document.createElement('div');
+            textPop.classList.add('floating-text');
+            textPop.innerText = words[Math.floor(Math.random() * words.length)];
+            
+            // กำหนดตำแหน่งให้ตรงกับจุดที่เมาส์คลิกหรือนิ้วจิ้ม
+            textPop.style.left = e.clientX + 'vw'; /* ปรับให้สอดคล้องกับพิกัดจอ */
+            textPop.style.left = e.clientX + 'px';
+            textPop.style.top = e.clientY + 'px';
+
+            // สุ่มสีให้ตัวอักษรที่เด้งออกมานิดหน่อยเพื่อความหลากหลาย
+            const colors = ['#ff4757', '#ff6b8b', '#ffa502', '#2ed573', '#1e90ff'];
+            textPop.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+            document.body.appendChild(textPop);
+
+            // ลบโค้ดตัวอักษรออกเมื่ออนิเมชันจบ (0.8 วินาที)
+            setTimeout(() => {
+                textPop.remove();
+            }, 800);
+        });
+    </script>
+
+</body>
+</html>
